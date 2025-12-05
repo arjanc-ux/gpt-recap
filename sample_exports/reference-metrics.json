@@ -1,0 +1,65 @@
+{
+  "user_id": "00000000-0000-0000-0000-000000000000",
+  "period": "2024",
+  "summary": {
+    "total_messages": 24,
+    "user_messages": 12,
+    "assistant_messages": 12,
+    "tokens_estimated": 8700,
+    "top_prompt": "How do I design a RESTful API using Flask with proper authentication?",
+    "longest_conversation_minutes": 75,
+    "most_active_day": "2024-03-10",
+    "most_used_model": "gpt-4",
+    "favorite_assistant": "gpt-4",
+    "imports_processed": 1
+  },
+  "top_prompts": [
+    { "prompt": "How do I design a RESTful API using Flask with proper authentication?", "count": 1 },
+    { "prompt": "How do I set up a docker-compose.yml for a web app with Postgres and Redis?", "count": 1 },
+    { "prompt": "My SQL query is slow. How can I optimize it?", "count": 1 }
+  ],
+  "top_topics": [
+    { "topic": "Web Development", "score": 0.92 },
+    { "topic": "DevOps & Infrastructure", "score": 0.87 },
+    { "topic": "Databases", "score": 0.81 },
+    { "topic": "Frontend/React", "score": 0.78 },
+    { "topic": "Cloud Security", "score": 0.74 }
+  ],
+  "models": [
+    { "model": "gpt-4", "message_count": 18, "tokens_estimated": 6600 },
+    { "model": "gpt-3.5-turbo", "message_count": 6, "tokens_estimated": 2100 }
+  ],
+  "time_of_day": {
+    "hour_counts": [0,0,0,0,0,0,0,0,2,4,3,2,0,3,1,0,2,0,0,2,0,0,0,0]
+  },
+  "weekday_activity": {
+    "weekday_counts": {
+      "Mon": 0,
+      "Tue": 0,
+      "Wed": 0,
+      "Thu": 0,
+      "Fri": 6,
+      "Sat": 5,
+      "Sun": 13
+    }
+  },
+  "conversation_stats": {
+    "longest_conversation_title": "Python Flask API Design",
+    "longest_conversation_messages": 4,
+    "longest_conversation_tokens": 1800,
+    "average_tokens_per_conversation": 870,
+    "average_response_time_seconds": 95
+  },
+  "cards": [
+    {
+      "type": "summary",
+      "image_url": "s3://chatgpt-wrapped/cards/00000000-0000-0000-0000-000000000000/2024/summary.png"
+    },
+    {
+      "type": "top_prompt",
+      "image_url": "s3://chatgpt-wrapped/cards/00000000-0000-0000-0000-000000000000/2024/top-prompt.png"
+    }
+  ],
+  "generated_at": "2024-11-05T12:00:00Z",
+  "version": "1.0"
+}
