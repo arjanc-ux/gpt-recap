@@ -1,0 +1,247 @@
+{
+  "conversations": [
+    {
+      "id": "chat-1a2b3c4d-5e6f-7g8h-9i0j-k1l2m3n4o5p6",
+      "title": "Python Flask API Design",
+      "created_at": "2024-01-15T09:30:00Z",
+      "updated_at": "2024-01-15T10:45:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-001",
+          "role": "user",
+          "content": "How do I design a RESTful API using Flask with proper authentication?",
+          "created_at": "2024-01-15T09:30:00Z"
+        },
+        {
+          "id": "msg-002",
+          "role": "assistant",
+          "content": "I'll help you design a RESTful API with Flask and authentication. Here's a comprehensive approach:\n\n1. **Project Structure**\n```python\nmy_api/\n├── app.py\n├── models.py\n├── routes/\n│   ├── auth.py\n│   └── users.py\n└── middleware/\n    └── auth.py\n```\n\n2. **Authentication Setup**\nUse Flask-JWT-Extended for token-based auth:\n\n```python\nfrom flask import Flask\nfrom flask_jwt_extended import JWTManager\n\napp = Flask(__name__)\napp.config['JWT_SECRET_KEY'] = 'your-secret-key'\njwt = JWTManager(app)\n```\n\n3. **Protected Routes**\n```python\nfrom flask_jwt_extended import jwt_required, get_jwt_identity\n\n@app.route('/api/protected', methods=['GET'])\n@jwt_required()\ndef protected():\n    current_user = get_jwt_identity()\n    return {'user': current_user}\n```\n\nWould you like me to elaborate on any specific part?",
+          "created_at": "2024-01-15T09:31:30Z"
+        },
+        {
+          "id": "msg-003",
+          "role": "user",
+          "content": "Yes, can you show me how to handle user registration and login?",
+          "created_at": "2024-01-15T09:35:00Z"
+        },
+        {
+          "id": "msg-004",
+          "role": "assistant",
+          "content": "Absolutely! Here's a complete implementation for user registration and login:\n\n```python\nfrom flask import request, jsonify\nfrom werkzeug.security import generate_password_hash, check_password_hash\nfrom flask_jwt_extended import create_access_token\nfrom models import User, db\n\n@app.route('/api/auth/register', methods=['POST'])\ndef register():\n    data = request.get_json()\n    \n    if User.query.filter_by(email=data['email']).first():\n        return jsonify({'error': 'Email already exists'}), 400\n    \n    hashed_password = generate_password_hash(data['password'])\n    new_user = User(\n        email=data['email'],\n        password_hash=hashed_password\n    )\n    \n    db.session.add(new_user)\n    db.session.commit()\n    \n    return jsonify({'message': 'User created successfully'}), 201\n\n@app.route('/api/auth/login', methods=['POST'])\ndef login():\n    data = request.get_json()\n    user = User.query.filter_by(email=data['email']).first()\n    \n    if not user or not check_password_hash(user.password_hash, data['password']):\n        return jsonify({'error': 'Invalid credentials'}), 401\n    \n    access_token = create_access_token(identity=user.id)\n    return jsonify({'access_token': access_token}), 200\n```\n\nRemember to:\n- Validate input data\n- Use environment variables for secrets\n- Implement rate limiting\n- Add CORS if needed",
+          "created_at": "2024-01-15T09:37:15Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-2b3c4d5e-6f7g-8h9i-0j1k-l2m3n4o5p6q7",
+      "title": "JavaScript Array Methods",
+      "created_at": "2024-02-03T14:20:00Z",
+      "updated_at": "2024-02-03T14:35:00Z",
+      "model": "gpt-3.5-turbo",
+      "messages": [
+        {
+          "id": "msg-005",
+          "role": "user",
+          "content": "What's the difference between map, filter, and reduce in JavaScript?",
+          "created_at": "2024-02-03T14:20:00Z"
+        },
+        {
+          "id": "msg-006",
+          "role": "assistant",
+          "content": "Great question! These are three fundamental array methods in JavaScript:\n\n**1. map()** - Transforms each element\n```javascript\nconst numbers = [1, 2, 3, 4];\nconst doubled = numbers.map(num => num * 2);\n// Result: [2, 4, 6, 8]\n```\n\n**2. filter()** - Selects elements that match a condition\n```javascript\nconst numbers = [1, 2, 3, 4, 5, 6];\nconst evens = numbers.filter(num => num % 2 === 0);\n// Result: [2, 4, 6]\n```\n\n**3. reduce()** - Reduces array to a single value\n```javascript\nconst numbers = [1, 2, 3, 4];\nconst sum = numbers.reduce((acc, num) => acc + num, 0);\n// Result: 10\n```\n\nKey differences:\n- map: same length array, transformed values\n- filter: potentially shorter array, original values\n- reduce: single value (can be any type)",
+          "created_at": "2024-02-03T14:21:45Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-3c4d5e6f-7g8h-9i0j-1k2l-m3n4o5p6q7r8",
+      "title": "Docker Compose Configuration",
+      "created_at": "2024-03-10T11:00:00Z",
+      "updated_at": "2024-03-10T11:30:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-007",
+          "role": "user",
+          "content": "How do I set up a docker-compose.yml for a web app with Postgres and Redis?",
+          "created_at": "2024-03-10T11:00:00Z"
+        },
+        {
+          "id": "msg-008",
+          "role": "assistant",
+          "content": "Here's a complete docker-compose.yml setup:\n\n```yaml\nversion: '3.8'\n\nservices:\n  web:\n    build: .\n    ports:\n      - \"5000:5000\"\n    environment:\n      - DATABASE_URL=postgresql://user:password@db:5432/myapp\n      - REDIS_URL=redis://redis:6379/0\n    depends_on:\n      - db\n      - redis\n    volumes:\n      - .:/app\n\n  db:\n    image: postgres:15-alpine\n    environment:\n      - POSTGRES_USER=user\n      - POSTGRES_PASSWORD=password\n      - POSTGRES_DB=myapp\n    volumes:\n      - postgres_data:/var/lib/postgresql/data\n    ports:\n      - \"5432:5432\"\n\n  redis:\n    image: redis:7-alpine\n    ports:\n      - \"6379:6379\"\n    volumes:\n      - redis_data:/data\n\nvolumes:\n  postgres_data:\n  redis_data:\n```\n\nTo use:\n1. Place this in your project root\n2. Run `docker-compose up`\n3. Access your app at localhost:5000",
+          "created_at": "2024-03-10T11:02:30Z"
+        },
+        {
+          "id": "msg-009",
+          "role": "user",
+          "content": "How do I add health checks?",
+          "created_at": "2024-03-10T11:15:00Z"
+        },
+        {
+          "id": "msg-010",
+          "role": "assistant",
+          "content": "Add health checks to each service:\n\n```yaml\nservices:\n  web:\n    # ... other config\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:5000/health\"]\n      interval: 30s\n      timeout: 10s\n      retries: 3\n      start_period: 40s\n\n  db:\n    # ... other config\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U user\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n\n  redis:\n    # ... other config\n    healthcheck:\n      test: [\"CMD\", \"redis-cli\", \"ping\"]\n      interval: 10s\n      timeout: 5s\n      retries: 3\n```\n\nYou can check health with: `docker-compose ps`",
+          "created_at": "2024-03-10T11:16:20Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-4d5e6f7g-8h9i-0j1k-2l3m-n4o5p6q7r8s9",
+      "title": "SQL Query Optimization",
+      "created_at": "2024-04-22T16:45:00Z",
+      "updated_at": "2024-04-22T17:20:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-011",
+          "role": "user",
+          "content": "My SQL query is slow. How can I optimize it?\nSELECT * FROM orders WHERE user_id = 123 AND status = 'pending' ORDER BY created_at DESC",
+          "created_at": "2024-04-22T16:45:00Z"
+        },
+        {
+          "id": "msg-012",
+          "role": "assistant",
+          "content": "Several optimization strategies:\n\n**1. Add Indexes**\n```sql\nCREATE INDEX idx_orders_user_status ON orders(user_id, status, created_at DESC);\n```\n\n**2. Select Only Needed Columns**\n```sql\nSELECT id, user_id, status, created_at, total_amount \nFROM orders \nWHERE user_id = 123 AND status = 'pending' \nORDER BY created_at DESC;\n```\n\n**3. Use EXPLAIN to Analyze**\n```sql\nEXPLAIN ANALYZE\nSELECT id, user_id, status, created_at \nFROM orders \nWHERE user_id = 123 AND status = 'pending' \nORDER BY created_at DESC;\n```\n\n**4. Consider Partitioning** (for large tables)\n```sql\nCREATE TABLE orders_2024 PARTITION OF orders\nFOR VALUES FROM ('2024-01-01') TO ('2025-01-01');\n```\n\nThe composite index on (user_id, status, created_at) will likely give you the biggest improvement.",
+          "created_at": "2024-04-22T16:47:30Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-5e6f7g8h-9i0j-1k2l-3m4n-o5p6q7r8s9t0",
+      "title": "React useState vs useReducer",
+      "created_at": "2024-05-18T10:15:00Z",
+      "updated_at": "2024-05-18T10:40:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-013",
+          "role": "user",
+          "content": "When should I use useReducer instead of useState in React?",
+          "created_at": "2024-05-18T10:15:00Z"
+        },
+        {
+          "id": "msg-014",
+          "role": "assistant",
+          "content": "Choose based on complexity:\n\n**Use useState when:**\n- Simple, independent state\n- Few state updates\n- State logic is straightforward\n\n```jsx\nconst [count, setCount] = useState(0);\nconst [name, setName] = useState('');\n```\n\n**Use useReducer when:**\n- Complex state with multiple sub-values\n- Next state depends on previous state\n- Many state transitions\n- Related state updates should be grouped\n\n```jsx\nconst initialState = {\n  user: null,\n  loading: false,\n  error: null\n};\n\nfunction reducer(state, action) {\n  switch (action.type) {\n    case 'FETCH_START':\n      return { ...state, loading: true, error: null };\n    case 'FETCH_SUCCESS':\n      return { ...state, loading: false, user: action.payload };\n    case 'FETCH_ERROR':\n      return { ...state, loading: false, error: action.payload };\n    default:\n      return state;\n  }\n}\n\nconst [state, dispatch] = useReducer(reducer, initialState);\n```\n\n**Benefits of useReducer:**\n- Predictable state transitions\n- Easier testing\n- Better for complex logic\n- Works well with TypeScript",
+          "created_at": "2024-05-18T10:17:45Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-6f7g8h9i-0j1k-2l3m-4n5o-p6q7r8s9t0u1",
+      "title": "Git Workflow Best Practices",
+      "created_at": "2024-06-07T13:30:00Z",
+      "updated_at": "2024-06-07T14:00:00Z",
+      "model": "gpt-3.5-turbo",
+      "messages": [
+        {
+          "id": "msg-015",
+          "role": "user",
+          "content": "What's a good Git branching strategy for a small team?",
+          "created_at": "2024-06-07T13:30:00Z"
+        },
+        {
+          "id": "msg-016",
+          "role": "assistant",
+          "content": "For small teams, I recommend **GitHub Flow** - simple and effective:\n\n**Branch Strategy:**\n```\nmain (production-ready)\n├── feature/user-authentication\n├── feature/payment-integration\n└── bugfix/login-error\n```\n\n**Workflow:**\n\n1. **Main branch is always deployable**\n```bash\ngit checkout main\ngit pull origin main\n```\n\n2. **Create feature branch**\n```bash\ngit checkout -b feature/new-feature\n```\n\n3. **Make commits with clear messages**\n```bash\ngit commit -m \"Add user registration endpoint\"\n```\n\n4. **Push and create PR**\n```bash\ngit push origin feature/new-feature\n```\n\n5. **Review, test, merge**\n- Code review required\n- Tests must pass\n- Merge to main\n- Delete branch\n\n**Naming conventions:**\n- `feature/` - new features\n- `bugfix/` - bug fixes\n- `hotfix/` - urgent production fixes\n- `docs/` - documentation\n\n**Commit message format:**\n```\ntype: short description\n\nLonger explanation if needed\n\nCloses #123\n```",
+          "created_at": "2024-06-07T13:33:15Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-7g8h9i0j-1k2l-3m4n-5o6p-q7r8s9t0u1v2",
+      "title": "AWS S3 Security Best Practices",
+      "created_at": "2024-07-14T08:00:00Z",
+      "updated_at": "2024-07-14T08:45:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-017",
+          "role": "user",
+          "content": "How do I secure my S3 bucket properly?",
+          "created_at": "2024-07-14T08:00:00Z"
+        },
+        {
+          "id": "msg-018",
+          "role": "assistant",
+          "content": "Essential S3 security practices:\n\n**1. Block Public Access (default)**\n```json\n{\n  \"BlockPublicAcls\": true,\n  \"IgnorePublicAcls\": true,\n  \"BlockPublicPolicy\": true,\n  \"RestrictPublicBuckets\": true\n}\n```\n\n**2. Enable Encryption**\n```bash\naws s3api put-bucket-encryption \\\n  --bucket my-bucket \\\n  --server-side-encryption-configuration '{\n    \"Rules\": [{\n      \"ApplyServerSideEncryptionByDefault\": {\n        \"SSEAlgorithm\": \"AES256\"\n      }\n    }]\n  }'\n```\n\n**3. Use Bucket Policy**\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"EnforcedTLS\",\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:*\",\n      \"Resource\": [\n        \"arn:aws:s3:::my-bucket/*\"\n      ],\n      \"Condition\": {\n        \"Bool\": {\n          \"aws:SecureTransport\": \"false\"\n        }\n      }\n    }\n  ]\n}\n```\n\n**4. Enable Versioning**\n```bash\naws s3api put-bucket-versioning \\\n  --bucket my-bucket \\\n  --versioning-configuration Status=Enabled\n```\n\n**5. Enable Logging**\n```bash\naws s3api put-bucket-logging \\\n  --bucket my-bucket \\\n  --bucket-logging-status file://logging.json\n```\n\n**6. Use IAM Roles** (not access keys when possible)\n```python\nimport boto3\n\n# Uses IAM role automatically\ns3 = boto3.client('s3')\n```\n\n**7. Set Lifecycle Policies**\n```json\n{\n  \"Rules\": [{\n    \"Id\": \"DeleteOldVersions\",\n    \"Status\": \"Enabled\",\n    \"NoncurrentVersionExpiration\": {\n      \"NoncurrentDays\": 30\n    }\n  }]\n}\n```",
+          "created_at": "2024-07-14T08:05:30Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-8h9i0j1k-2l3m-4n5o-6p7q-r8s9t0u1v2w3",
+      "title": "Debugging Production Issues",
+      "created_at": "2024-08-29T19:20:00Z",
+      "updated_at": "2024-08-29T19:55:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-019",
+          "role": "user",
+          "content": "My production app is throwing 500 errors intermittently. How do I debug this?",
+          "created_at": "2024-08-29T19:20:00Z"
+        },
+        {
+          "id": "msg-020",
+          "role": "assistant",
+          "content": "Systematic approach to debugging production issues:\n\n**1. Check Logs First**\n```bash\n# Application logs\nkubectl logs -f deployment/my-app --tail=100\n\n# Search for errors\ngrep -i \"error\\|exception\\|fatal\" app.log | tail -50\n\n# CloudWatch (AWS)\naws logs tail /aws/lambda/my-function --follow\n```\n\n**2. Monitor Metrics**\n- CPU/Memory usage\n- Request rate\n- Response times\n- Error rates\n- Database connections\n\n**3. Check External Dependencies**\n```bash\n# Database connectivity\npsql -h db.example.com -U user -d mydb -c \"SELECT 1;\"\n\n# API endpoints\ncurl -v https://api.example.com/health\n\n# Redis\nredis-cli -h redis.example.com ping\n```\n\n**4. Enable Detailed Logging** (temporarily)\n```python\nimport logging\n\nlogging.basicConfig(\n    level=logging.DEBUG,\n    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'\n)\n```\n\n**5. Use APM Tools**\n- New Relic\n- Datadog\n- Sentry for error tracking\n\n**6. Check Recent Changes**\n```bash\ngit log --since=\"2 hours ago\" --oneline\n```\n\n**7. Common Causes of Intermittent 500s:**\n- Database connection pool exhaustion\n- Memory leaks\n- Race conditions\n- External API timeouts\n- Rate limiting\n- Network issues\n\n**8. Quick Fixes:**\n```bash\n# Restart the service\nkubectl rollout restart deployment/my-app\n\n# Scale up\nkubectl scale deployment/my-app --replicas=5\n\n# Rollback if recent deploy\nkubectl rollout undo deployment/my-app\n```\n\nAlways correlate errors with timestamps to find patterns!",
+          "created_at": "2024-08-29T19:24:45Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-9i0j1k2l-3m4n-5o6p-7q8r-s9t0u1v2w3x4",
+      "title": "TypeScript Generics Explained",
+      "created_at": "2024-09-15T15:10:00Z",
+      "updated_at": "2024-09-15T15:35:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-021",
+          "role": "user",
+          "content": "Can you explain TypeScript generics with practical examples?",
+          "created_at": "2024-09-15T15:10:00Z"
+        },
+        {
+          "id": "msg-022",
+          "role": "assistant",
+          "content": "Generics allow you to write reusable, type-safe code:\n\n**Basic Generic Function**\n```typescript\nfunction identity<T>(arg: T): T {\n  return arg;\n}\n\nconst num = identity<number>(42);      // number\nconst str = identity<string>(\"hello\"); // string\nconst obj = identity({ id: 1 });       // { id: number }\n```\n\n**Generic Array Function**\n```typescript\nfunction firstElement<T>(arr: T[]): T | undefined {\n  return arr[0];\n}\n\nconst first = firstElement([1, 2, 3]);        // number | undefined\nconst firstStr = firstElement(['a', 'b']);    // string | undefined\n```\n\n**Generic Interface**\n```typescript\ninterface ApiResponse<T> {\n  data: T;\n  status: number;\n  message: string;\n}\n\ninterface User {\n  id: number;\n  name: string;\n}\n\nconst userResponse: ApiResponse<User> = {\n  data: { id: 1, name: \"John\" },\n  status: 200,\n  message: \"Success\"\n};\n\nconst usersResponse: ApiResponse<User[]> = {\n  data: [{ id: 1, name: \"John\" }],\n  status: 200,\n  message: \"Success\"\n};\n```\n\n**Generic Class**\n```typescript\nclass DataStore<T> {\n  private data: T[] = [];\n  \n  add(item: T): void {\n    this.data.push(item);\n  }\n  \n  get(index: number): T | undefined {\n    return this.data[index];\n  }\n  \n  getAll(): T[] {\n    return [...this.data];\n  }\n}\n\nconst numberStore = new DataStore<number>();\nnumberStore.add(1);\nnumberStore.add(2);\n\nconst userStore = new DataStore<User>();\nuserStore.add({ id: 1, name: \"John\" });\n```\n\n**Generic Constraints**\n```typescript\ninterface HasId {\n  id: number;\n}\n\nfunction findById<T extends HasId>(items: T[], id: number): T | undefined {\n  return items.find(item => item.id === id);\n}\n\nconst users = [{ id: 1, name: \"John\" }, { id: 2, name: \"Jane\" }];\nconst user = findById(users, 1); // works\n\nconst numbers = [1, 2, 3];\n// findById(numbers, 1); // Error: number doesn't have 'id'\n```\n\n**Multiple Type Parameters**\n```typescript\nfunction pair<K, V>(key: K, value: V): [K, V] {\n  return [key, value];\n}\n\nconst p1 = pair(\"name\", \"John\");    // [string, string]\nconst p2 = pair(1, \"one\");          // [number, string]\nconst p3 = pair(\"id\", 42);          // [string, number]\n```\n\nGenerics make your code more flexible while maintaining type safety!",
+          "created_at": "2024-09-15T15:14:20Z"
+        }
+      ]
+    },
+    {
+      "id": "chat-0j1k2l3m-4n5o-6p7q-8r9s-t0u1v2w3x4y5",
+      "title": "Kubernetes Deployment Strategies",
+      "created_at": "2024-10-20T11:45:00Z",
+      "updated_at": "2024-10-20T12:15:00Z",
+      "model": "gpt-4",
+      "messages": [
+        {
+          "id": "msg-023",
+          "role": "user",
+          "content": "What are the different deployment strategies in Kubernetes?",
+          "created_at": "2024-10-20T11:45:00Z"
+        },
+        {
+          "id": "msg-024",
+          "role": "assistant",
+          "content": "Main Kubernetes deployment strategies:\n\n**1. Rolling Update (default)**\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app\nspec:\n  replicas: 5\n  strategy:\n    type: RollingUpdate\n    rollingUpdate:\n      maxSurge: 1        # max pods above desired count\n      maxUnavailable: 1  # max pods below desired count\n  template:\n    spec:\n      containers:\n      - name: app\n        image: myapp:v2\n```\n\n**Pros:** Zero downtime, gradual rollout\n**Cons:** Both versions run temporarily\n\n**2. Recreate**\n```yaml\nstrategy:\n  type: Recreate\n```\n\n**Pros:** Simple, no version overlap\n**Cons:** Downtime during deployment\n\n**3. Blue-Green** (manual)\n```yaml\n# Blue deployment (current)\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app-blue\nspec:\n  replicas: 5\n  template:\n    metadata:\n      labels:\n        app: my-app\n        version: blue\n---\n# Green deployment (new)\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app-green\nspec:\n  replicas: 5\n  template:\n    metadata:\n      labels:\n        app: my-app\n        version: green\n---\n# Service switches between blue/green\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-app\nspec:\n  selector:\n    app: my-app\n    version: blue  # Switch to 'green' when ready\n```\n\n**Pros:** Instant rollback, full testing before switch\n**Cons:** Double resources needed\n\n**4. Canary**\n```yaml\n# Stable version (90% traffic)\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app-stable\nspec:\n  replicas: 9\n  template:\n    metadata:\n      labels:\n        app: my-app\n        version: stable\n---\n# Canary version (10% traffic)\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app-canary\nspec:\n  replicas: 1\n  template:\n    metadata:\n      labels:\n        app: my-app\n        version: canary\n```\n\n**Pros:** Gradual rollout, early issue detection\n**Cons:** Complex traffic management\n\n**Best practices:**\n- Always use readiness probes\n- Set resource limits\n- Test rollbacks\n- Monitor deployments\n\n```yaml\nreadinessProbe:\n  httpGet:\n    path: /health\n    port: 8080\n  initialDelaySeconds: 5\n  periodSeconds: 5\n```",
+          "created_at": "2024-10-20T11:49:35Z"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "export_date": "2024-11-01T00:00:00Z",
+    "total_conversations": 10,
+    "date_range": {
+      "start": "2024-01-15T09:30:00Z",
+      "end": "2024-10-20T12:15:00Z"
+    },
+    "models_used": ["gpt-4", "gpt-3.5-turbo"]
+  }
+}
